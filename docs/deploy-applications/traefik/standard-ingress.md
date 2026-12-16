@@ -170,8 +170,8 @@ curl https://my-app-alt.apps.CAPTAIN_DOMAIN
 
 You can use standard `Ingress` for routing while attaching Traefik `Middleware` CRDs via annotations. The middleware is created via `customResources` and referenced using the `traefik.ingress.kubernetes.io/router.middlewares` annotation.
 
-:::warning
-Standard Ingress annotations are **not** processed through Helm's `tpl` function. The namespace prefix in middleware references (e.g., `nonprod-`) must be hardcoded to your actual deployment namespace. If your apps deploy to a different namespace, replace `nonprod` accordingly. IngressRoute CRDs do not have this limitation — middleware references there are resolved by namespace automatically.
+:::tip
+From `app` chart **0.20.0** Ingress annotation values are rendered with Helm's `tpl`, so the namespace prefix can follow the deployment namespace: `'{{ .Release.Namespace }}-<middleware-name>@kubernetescrd'`. Quote the value so YAML does not read the braces as a map. On older chart versions the annotation ships as literal text; there you must hardcode the namespace (e.g. `nonprod-`). IngressRoute CRDs never had this limitation — middleware references there are resolved by namespace automatically.
 :::
 
 **`envs/prod/values.yaml`**
@@ -187,7 +187,7 @@ ingress:
   enabled: true
   ingressClassName: public-traefik
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: nonprod-my-headers-mw@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-my-headers-mw@kubernetescrd'
   entries:
     - name: public
       hosts:
@@ -207,7 +207,7 @@ customResources:
 ```
 
 :::caution
-The middleware reference format is **`<namespace>-<middleware-name>@kubernetescrd`**. Since all apps deploy to the `nonprod` namespace, the format is `nonprod-<middleware-name>@kubernetescrd`.
+The middleware reference format is **`<namespace>-<middleware-name>@kubernetescrd`**, where the namespace is the one the app is deployed to (for example `nonprod-my-headers-mw@kubernetescrd`). `{{ .Release.Namespace }}` fills that in for you on chart 0.20.0+. The platform's Traefik only watches your tenant namespace for Middleware resources, so the middleware must live in the same namespace as the app.
 :::
 
 ### Verify
@@ -240,7 +240,7 @@ ingress:
   ingressClassName: public-traefik
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-    traefik.ingress.kubernetes.io/router.middlewares: nonprod-my-app-tls-redirect@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-my-app-tls-redirect@kubernetescrd'
   entries:
     - name: public
       hosts:
@@ -280,7 +280,7 @@ curl https://my-app-prod.apps.CAPTAIN_DOMAIN
 |-----------|-------------|---------------|
 | `traefik.ingress.kubernetes.io/router.tls` | Enable TLS on the router | `"true"` |
 | `traefik.ingress.kubernetes.io/router.entrypoints` | Restrict to specific entrypoints | `websecure` |
-| `traefik.ingress.kubernetes.io/router.middlewares` | Attach middleware(s) | `nonprod-mw-name@kubernetescrd` |
+| `traefik.ingress.kubernetes.io/router.middlewares` | Attach middleware(s) | `'{{ .Release.Namespace }}-mw-name@kubernetescrd'` (chart 0.20.0+; older charts: `nonprod-mw-name@kubernetescrd`) |
 | `traefik.ingress.kubernetes.io/service.sticky.cookie` | Enable sticky sessions | `"true"` |
 | `traefik.ingress.kubernetes.io/service.sticky.cookie.name` | Cookie name for sticky sessions | `"my-cookie"` |
 | `traefik.ingress.kubernetes.io/service.sticky.cookie.maxage` | Cookie max age in seconds | `"3600"` |
