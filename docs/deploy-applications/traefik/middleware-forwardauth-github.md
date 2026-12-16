@@ -329,12 +329,12 @@ ingress:
   entries:
     - name: public
       annotations:
-        traefik.ingress.kubernetes.io/router.middlewares: CAPTAIN_NAMESPACE-oauth2-apps-with-redirect@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-oauth2-apps-with-redirect@kubernetescrd'
       hosts:
         - hostname: '{{ include "app.name" $ }}.apps.{{ .Values.captain_domain }}'
 ```
 
-The annotation format is `<namespace>-<middleware name>@kubernetescrd`. Annotations are not template-rendered either, so write the namespace out in full.
+The annotation format is `<namespace>-<middleware name>@kubernetescrd`. From `app` chart 0.20.0 annotation values are template-rendered, so `{{ .Release.Namespace }}` resolves to the deployment namespace (quote the value). On older chart versions write the namespace out in full instead, e.g. `CAPTAIN_NAMESPACE-oauth2-apps-with-redirect@kubernetescrd`.
 
 :::caution Get the annotation exactly right, or the route breaks
 If any part of the reference is wrong — the name, the namespace, or the `@kubernetescrd` suffix — Traefik cannot resolve the middleware and stops serving the route entirely, returning **404**. Your application becomes unreachable rather than unprotected, so a typo is loud rather than dangerous.

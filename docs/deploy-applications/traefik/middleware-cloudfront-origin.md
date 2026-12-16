@@ -134,10 +134,10 @@ Add the annotation to your Ingress:
 ```yaml
 ingress:
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: CAPTAIN_NAMESPACE-traefik-cloudfront-origin-guard@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-traefik-cloudfront-origin-guard@kubernetescrd'
 ```
 
-The format is `<namespace>-<middleware name>@kubernetescrd`. Annotations are not template-rendered, so write the namespace out in full. If the annotation already lists middlewares, add this one to the comma-separated list.
+The format is `<namespace>-<middleware name>@kubernetescrd`. From `app` chart 0.20.0 annotation values are template-rendered, so `{{ .Release.Namespace }}` resolves to the deployment namespace (quote the value); on older chart versions write the namespace out in full, e.g. `CAPTAIN_NAMESPACE-traefik-cloudfront-origin-guard@kubernetescrd`. If the annotation already lists middlewares, add this one to the comma-separated list.
 
 <details>
 <summary>Full example app (<code>apps/traefik-ingress-cloudfront/envs/prod/values.yaml</code>)</summary>
@@ -155,7 +155,7 @@ ingress:
   enabled: true
   ingressClassName: public-traefik
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: CAPTAIN_NAMESPACE-traefik-cloudfront-origin-guard@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-traefik-cloudfront-origin-guard@kubernetescrd'
   entries:
     - name: public
       hosts:
