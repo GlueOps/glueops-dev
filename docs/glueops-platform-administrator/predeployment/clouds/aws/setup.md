@@ -15,7 +15,7 @@ For each cluster you deploy with the GlueOps platform, you must provide a separa
 
 Follow the step-by-step guide below to:
 - Verify your AWS accounts and increase service quotas
-- Create an AWS IAM user
+- Give GlueOps access to the account
 
 
 ## Verifications and Service Quotas
@@ -58,29 +58,34 @@ Quotas to increase:
 The more applications you have the large these numbers may need to be. Please consult with the GlueOps team for your specific use case.
 :::
 
-## Creating an AWS IAM User and Credentials
+## Giving GlueOps access
 
-### Creating an AWS IAM User
-1. Login to the AWS Sub/member account
-2. Create an IAM user, we recommend naming it `captain-deployment-svc-account` and assign it the Policy named `AdministratorAccess`.
-3. Copy the full ARN for the user and securely store it.
+GlueOps gets into your account through an IAM role. There are no users to create, and no access keys to share.
 
-:::info
-If you need help creating a user, please contact the GlueOps team or reference the AWS Documentation here: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html#id_users_create_console
+:::caution
+The role has the `AdministratorAccess` policy, so GlueOps can manage everything in the account. That's why it must be an account dedicated to the GlueOps Platform.
 :::
 
-### Creating AWS IAM User Credentials
+1. Send the GlueOps team the 12-digit ID of your AWS Sub/member account. They will send you back a command to run.
+2. Login to the AWS Sub/member account as an administrator. **Don't use your organization's management account.**
+3. Open [AWS CloudShell](https://console.aws.amazon.com/cloudshell/home) and paste in the command.
+4. Check what it is going to do:
+   - The account it shows is your AWS Sub/member account.
+   - The AWS account it gives access to is the one [published by GlueOps](https://github.com/GlueOps/aws-customer-access#glueops-aws-account).
+5. If both are right, answer `y`. If not, answer `n` and contact the GlueOps team. Nothing changes until you answer `y`.
 
-1. Create Security Credentials for the IAM user you just created and securely save the Access Key ID and Secret Access Key.
-   
+The command downloads and runs a script. To read it first, or to see how to remove GlueOps' access later, see [aws-customer-access](https://github.com/GlueOps/aws-customer-access).
+
 :::info
-If you need help creating credentials, please contact the GlueOps team or reference the AWS Documentation here: https://docs.aws.amazon.com/powershell/latest/userguide/pstools-appendix-sign-up.html
+If you already gave GlueOps an access key for this account, agree on a time with the GlueOps team before you run the command, because GlueOps immediately loses the ability to manage your cluster with that key.
+
+The key itself still has administrator access to your account. Once GlueOps confirms that the new access works, [remove the old user and key](https://github.com/GlueOps/aws-customer-access#remove-the-old-user-and-key).
 :::
 
 ## Retrieving values
 
-By completing the above steps, you should have verified your AWS accounts and obtained the following values:
-- [IAM User ARN](#creating-an-AWS-iam-user-and-credentials)
-- [IAM User Credentials](#creating-aws-iam-user-credentials)
+By completing the above steps, you should have verified your AWS accounts, and the script should have printed two values:
+- Role ARN
+- External ID
 
-These values will be required by the GlueOps team before they can deploy your cluster. Please use a temporary sharing password service like [Doppler](https://share.doppler.com/) or [OneTimeSecret](https://onetimesecret.com/) to share it with GlueOps.
+Send both to the GlueOps team. They are not passwords, so you don't need a secret-sharing service. GlueOps will confirm that the access works before deploying your cluster.
